@@ -1,0 +1,21 @@
+{
+  "name": "bayrk-os",
+  "private": true,
+  "version": "0.1.4",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev -w @bayrk/web",
+    "dev:worker": "npm run dev -w @bayrk/worker",
+    "build:web": "npm run build -w @bayrk/web",
+    "start:worker": "npm run start -w @bayrk/worker",
+    "typecheck": "npm run typecheck -w @bayrk/shared && npm run typecheck -w @bayrk/worker && npm run typecheck -w @bayrk/web",
+    "test:e2e": "node tests/e2e/run.mjs",
+    "test:unit": "npm run test -w @bayrk/worker"
+  },
+  "engines": {
+    "node": ">=20.11"
+  }
+}

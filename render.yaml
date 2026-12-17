@@ -1,0 +1,59 @@
+# Render Blueprint: New → Blueprint → выберите репозиторий.
+# Секреты (sync: false) Render попросит ввести при создании.
+services:
+  - type: web
+    name: bayrk-os-worker
+    runtime: node
+    plan: starter            # постоянно работающий процесс (free-план засыпает — не подходит)
+    region: frankfurt
+    buildCommand: npm ci
+    startCommand: npm run start:worker
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: PUBLIC_URL
+        sync: false
+      - key: IG_API_VERSION
+        value: v27.0
+      - key: IG_USER_ID
+        sync: false
+      - key: IG_ACCESS_TOKEN
+        sync: false
+      - key: IG_PAGE_ID
+        sync: false
+      - key: IG_APP_SECRET
+        sync: false
+      - key: IG_WEBHOOK_VERIFY_TOKEN
+        generateValue: true
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_ADMIN_CHAT_ID
+        sync: false
+
+  - type: web
+    name: bayrk-os-panel
+    runtime: node
+    plan: starter
+    region: frankfurt
+    buildCommand: npm ci && npm run build:web
+    startCommand: npm run start -w @bayrk/web -- -p $PORT
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: TRUSTED_PROXY_HOPS
+        value: "1"
