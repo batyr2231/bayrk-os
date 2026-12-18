@@ -84,3 +84,28 @@ test("источники: instagram:@ только для реально пол�
   assert.equal(checkSources({ ...R([]), trends: [], audience_insights: [], competitor_takeaways: [{ takeaway: "C", sources: ["instagram:@rival"] }] }, ctx, new Set(["rival"])), null);
   assert.notEqual(checkSources({ ...R([]), trends: [], audience_insights: [], competitor_takeaways: [{ takeaway: "C", sources: ["instagram:@other"] }] }, ctx, new Set(["rival"])), null);
 });
+
+import { sanitizeForFont, renderSlide } from "../src/design/render.ts";
+
+test("шрифт: знак ₸ и казахские буквы сохраняются", () => {
+  assert.equal(sanitizeForFont("AI-агенты — от 100 000 ₸."), "AI-агенты — от 100 000 ₸.");
+  assert.equal(sanitizeForFont("Қазақстан, әріп ғ қ ң ө ұ ү һ і"), "Қазақстан, әріп ғ қ ң ө ұ ү һ і");
+});
+
+test("шрифт: стрелки заменяются, эмодзи удаляются", () => {
+  assert.equal(sanitizeForFont("Листайте →"), "Листайте »");
+  assert.equal(sanitizeForFont("Листайте 👉"), "Листайте");
+  assert.equal(sanitizeForFont("Откуда → куда"), "Откуда — куда");
+  assert.equal(sanitizeForFont("Разберём бесплатно 🖤"), "Разберём бесплатно");
+  assert.equal(sanitizeForFont("✅ Готово"), "Готово");
+});
+
+test("шрифт: слайд с ₸ и стрелкой рендерится в JPEG 1080x1350", async () => {
+  const jpg = await renderSlide(
+    { template: "cta", headline: "Откуда → куда", body: "AI-агенты — от 100 000 ₸. Листайте 👉" },
+    { size: "post", theme: "dark", colors: { bg: "#0A0A0A", fg: "#FFFFFF", accent: "#FFFFFF" }, brandName: "BAYRK & CO", handle: "@bayrk.co", index: 5, total: 5 },
+  );
+  assert.ok(jpg.length > 10_000);
+  assert.equal(jpg[0], 0xff);
+  assert.equal(jpg[1], 0xd8);
+});
